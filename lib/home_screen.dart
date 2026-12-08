@@ -100,11 +100,12 @@ class _HomeScreenState extends State<HomeScreen> {
 
       if (result != null && mounted) {
         List<XFile> files = [];
-        for (var file in result.files.take(5)) {
+        for (var file in result.take(5)) {
           if (file.path != null) {
             files.add(XFile(file.path!));
-          } else if (file.bytes != null) {
-            files.add(XFile.fromData(file.bytes!, name: file.name));
+          } else {
+             final bytes = await file.readAsBytes();
+             files.add(XFile.fromData(bytes, name: file.name));
           }
         }
         if (files.isNotEmpty) await _checkSizeAndNavigate(files, mode);
@@ -579,7 +580,7 @@ class _ShareDialogState extends State<ShareDialog> {
           allowMultiple: true,
         );
         if (result != null) {
-          selectedFiles = result.files
+          selectedFiles = result
               .take(5)
               .where((f) => f.path != null)
               .map((f) => XFile(f.path!))
